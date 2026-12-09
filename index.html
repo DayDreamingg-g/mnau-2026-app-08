@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Практична 8. Список справ</title>
+<style>body{font:18px system-ui;max-width:760px;margin:50px auto;padding:20px;background:#f7f8fa;color:#192335}input,button{font:inherit;padding:9px;margin:4px}li{margin:16px 0}small{color:#526070}</style>
+<h1>Список справ</h1>
+<p>Степанов Олександр Віталійович, КН 3/2. Практична робота №8.</p>
+<form id="form"><input id="title" placeholder="Назва справи" required><button>Додати</button></form>
+<p id="summary"></p><ul id="tasks"></ul>
+<small>Це демонстрація інтерфейсу на GitHub Pages. Дані зберігаються в цьому браузері. Реалізація CRUD та агрегації MongoDB через Mongoose міститься у вихідному Node.js-проєкті.</small>
+<script>
+let tasks=JSON.parse(localStorage.getItem('practice8-tasks')||'[]');
+function render(){
+ localStorage.setItem('practice8-tasks',JSON.stringify(tasks));
+ document.querySelector('#summary').textContent=`Очікують: ${tasks.filter(t=>!t.done).length}. Виконано: ${tasks.filter(t=>t.done).length}.`;
+ const list=document.querySelector('#tasks');list.replaceChildren();
+ for(const task of tasks){
+  const li=document.createElement('li'),title=document.createElement('input');title.value=task.title;title.setAttribute('aria-label','Редагування справи');title.style.textDecoration=task.done?'line-through':'';li.append(title);
+  for(const [label,action] of [['Статус',()=>{task.done=!task.done}],['Змінити',()=>{if(title.value.trim())task.title=title.value.trim()}],['Видалити',()=>{tasks=tasks.filter(t=>t.id!==task.id)}]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{action();render()};li.append(b)}
+  list.append(li);
+ }
+}
+document.querySelector('#form').onsubmit=e=>{e.preventDefault();const input=document.querySelector('#title');if(!input.value.trim())return;tasks.push({id:crypto.randomUUID(),title:input.value.trim(),done:false});input.value='';render()};
+render();
+</script>
+</html>
